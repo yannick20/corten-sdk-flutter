@@ -1,0 +1,3 @@
+tags:
+  e2e:
+    description: Integration tests requiring a running corten-server instance

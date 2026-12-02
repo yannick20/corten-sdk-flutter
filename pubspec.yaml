@@ -1,0 +1,22 @@
+name: corten_sdk_flutter
+description: >-
+  Official Flutter & Dart SDK for Corten — real-time BaaS forged in Rust.
+  Auth, JSONB documents, WebSocket realtime, messaging, push and storage.
+version: 0.1.0
+homepage: https://github.com/yannick20/corten-sdk-flutter
+repository: https://github.com/yannick20/corten-sdk-flutter
+issue_tracker: https://github.com/yannick20/corten-sdk-flutter/issues
+documentation: https://github.com/yannick20/corten-sdk-flutter#readme
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+
+dependencies:
+  http: ^1.2.0
+  web_socket_channel: ^3.0.0
+  http_parser: ^4.0.2
+
+dev_dependencies:
+  lints: ^5.0.0
+  stream_channel: ^2.1.2
+  test: ^1.25.0
