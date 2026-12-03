@@ -6,7 +6,9 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 import 'src/auth_module.dart';
+import 'src/cron_module.dart';
 import 'src/data_module.dart';
+import 'src/functions_module.dart';
 import 'src/http_transport.dart';
 import 'src/messaging_module.dart';
 import 'src/push_module.dart';
@@ -15,8 +17,10 @@ import 'src/session_storage.dart';
 import 'src/storage_module.dart';
 
 export 'src/auth_module.dart';
+export 'src/cron_module.dart';
 export 'src/data_module.dart';
 export 'src/errors.dart';
+export 'src/functions_module.dart';
 export 'src/messaging_module.dart';
 export 'src/models.dart';
 export 'src/push_module.dart';
@@ -57,6 +61,8 @@ class CortenClient {
     messaging = MessagingModule(http: _http, realtime: realtime);
     push = PushModule(http: _http);
     storage = StorageModule(http: _http);
+    cron = CronModule(http: _http, consoleToken: () => _consoleJwt);
+    functions = FunctionsModule(http: _http, consoleToken: () => _consoleJwt);
   }
 
   final HttpTransport _http;
@@ -67,6 +73,16 @@ class CortenClient {
   late final MessagingModule messaging;
   late final PushModule push;
   late final StorageModule storage;
+  late final CronModule cron;
+  late final FunctionsModule functions;
+
+  String? _consoleJwt;
+
+  /// Sets the developer Console JWT (level 1) — required by the `cron` and
+  /// `functions` modules (`/console/*` routes).
+  void setConsoleToken(String? token) {
+    _consoleJwt = token;
+  }
 
   /// Checks server availability (`GET /healthz`).
   Future<String> healthz() async {

@@ -107,6 +107,151 @@ void main() {
     });
   });
 
+
+  group('CronModule & FunctionsModule', () {
+    test('creates a cron job via console route with console JWT and query param', () async {
+      http.Request? captured;
+      final mockClient = MockClient((req) async {
+        captured = req;
+        return http.Response(
+          jsonEncode({
+            'data': {
+              'id': 'job-1',
+              'name': 'nightly',
+              'schedule': '0 3 * * *',
+              'target_type': 'http',
+              'target_url': 'https://example.com/hook',
+              'target_function': null,
+              'http_method': 'POST',
+              'has_headers': true,
+              'payload': <String, dynamic>{},
+              'timeout_ms': 10000,
+              'max_retries': 3,
+              'enabled': true,
+              'next_run_at': '2026-12-04T03:00:00Z',
+              'last_run_at': null,
+              'last_status': null,
+              'created_at': '2026-12-03T00:00:00Z',
+              'updated_at': '2026-12-03T00:00:00Z',
+            },
+          }),
+          201,
+          headers: {'content-type': 'application/json'},
+        );
+      });
+
+      final corten = Corten.init(
+        url: 'http://example.test',
+        apiKey: 'corten_k',
+        httpClient: mockClient,
+      );
+      corten.setConsoleToken('console_jwt');
+
+      final job = await corten.cron.create(
+        'proj-1',
+        const CreateCronJobInput(
+          name: 'nightly',
+          schedule: '0 3 * * *',
+          targetUrl: 'https://example.com/hook',
+          headers: {'X-Secret': 'v'},
+        ),
+      );
+
+      expect(job.id, 'job-1');
+      expect(captured!.method, 'POST');
+      expect(captured!.url.toString(), 'http://example.test/console/cron?project=proj-1');
+      expect(captured!.headers['Authorization'], 'Bearer console_jwt');
+      expect(jsonDecode(captured!.body)['headers'], <String, String>{'X-Secret': 'v'});
+      await corten.dispose();
+    });
+
+    test('throws CortenException before any HTTP call when console token missing', () async {
+      final mockClient = MockClient((_) async => http.Response('{}', 200));
+      final corten = Corten.init(
+        url: 'http://example.test',
+        apiKey: 'corten_k',
+        httpClient: mockClient,
+      );
+
+      await expectLater(
+        corten.functions.list('proj-1'),
+        throwsA(
+          isA<CortenException>()
+              .having((e) => e.status, 'status', 401)
+              .having((e) => e.code, 'code', 'unauthorized'),
+        ),
+      );
+      await corten.dispose();
+    });
+
+    test('deploys an edge function and invokes it with api_key auth', () async {
+      final requests = <http.Request>[];
+      var call = 0;
+      final mockClient = MockClient((req) async {
+        requests.add(req);
+        call += 1;
+        if (call == 1) {
+          return http.Response(
+            jsonEncode({
+              'data': {
+                'id': 'fn-1',
+                'name': 'hello',
+                'version': 1,
+                'verify_jwt': true,
+                'timeout_ms': 5000,
+                'secret_keys': <String>[],
+                'enabled': true,
+                'created_at': '2026-12-03T00:00:00Z',
+                'updated_at': '2026-12-03T00:00:00Z',
+              },
+            }),
+            200,
+            headers: {'content-type': 'application/json'},
+          );
+        }
+        return http.Response(
+          jsonEncode({
+            'data': {
+              'status': 200,
+              'body': {'echo': 'hi'},
+              'duration_ms': 3,
+              'logs': ['invoked'],
+            },
+          }),
+          200,
+          headers: {'content-type': 'application/json'},
+        );
+      });
+
+      final corten = Corten.init(
+        url: 'http://example.test',
+        apiKey: 'corten_k',
+        httpClient: mockClient,
+      );
+      corten.setConsoleToken('console_jwt');
+
+      final fn = await corten.functions.deploy(
+        'proj-1',
+        'hello',
+        const DeployFunctionInput(
+          code: 'function handler(req, ctx) { return { status: 200, body: req.body }; }',
+        ),
+      );
+      expect(fn.version, 1);
+      expect(requests[0].method, 'PUT');
+      expect(requests[0].url.toString(), 'http://example.test/console/functions/hello?project=proj-1');
+      expect(requests[0].headers['Authorization'], 'Bearer console_jwt');
+
+      final res = await corten.functions.invoke('hello', body: {'name': 'hi'});
+      expect(res.body, {'echo': 'hi'});
+      expect(res.logs, ['invoked']);
+      expect(requests[1].method, 'POST');
+      expect(requests[1].url.toString(), 'http://example.test/v1/functions/hello');
+      expect(requests[1].headers['Authorization'], 'Bearer corten_k');
+      await corten.dispose();
+    });
+  });
+
   group('CortenException & Retry-After', () {
     test('parses structured error body and Retry-After header on 429', () async {
       final mockClient = MockClient((req) async {
