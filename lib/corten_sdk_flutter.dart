@@ -15,6 +15,7 @@ import 'src/push_module.dart';
 import 'src/realtime_module.dart';
 import 'src/session_storage.dart';
 import 'src/storage_module.dart';
+import 'src/webhooks_module.dart';
 
 export 'src/auth_module.dart';
 export 'src/cron_module.dart';
@@ -27,6 +28,7 @@ export 'src/push_module.dart';
 export 'src/realtime_module.dart';
 export 'src/session_storage.dart';
 export 'src/storage_module.dart';
+export 'src/webhooks_module.dart';
 
 /// Main Corten client exposing `auth`, `db`, `realtime`, `messaging`, `push` and `storage`.
 class CortenClient {
@@ -62,6 +64,7 @@ class CortenClient {
     push = PushModule(http: _http);
     storage = StorageModule(http: _http);
     cron = CronModule(http: _http, consoleToken: () => _consoleJwt);
+    webhooks = WebhooksModule(http: _http, consoleToken: () => _consoleJwt);
     functions = FunctionsModule(http: _http, consoleToken: () => _consoleJwt);
   }
 
@@ -74,11 +77,14 @@ class CortenClient {
   late final PushModule push;
   late final StorageModule storage;
   late final CronModule cron;
+
+  /// Outbound signed webhooks (console).
+  late final WebhooksModule webhooks;
   late final FunctionsModule functions;
 
   String? _consoleJwt;
 
-  /// Sets the developer Console JWT (level 1) — required by the `cron` and
+  /// Sets the developer Console JWT (level 1) — required by the `cron`, `webhooks` and
   /// `functions` modules (`/console/*` routes).
   void setConsoleToken(String? token) {
     _consoleJwt = token;
