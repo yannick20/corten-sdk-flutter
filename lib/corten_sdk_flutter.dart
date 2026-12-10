@@ -7,7 +7,6 @@ import 'package:http/http.dart' as http;
 
 import 'src/auth_module.dart';
 import 'src/cron_module.dart';
-import 'src/webhooks_module.dart';
 import 'src/data_module.dart';
 import 'src/functions_module.dart';
 import 'src/http_transport.dart';
@@ -16,10 +15,10 @@ import 'src/push_module.dart';
 import 'src/realtime_module.dart';
 import 'src/session_storage.dart';
 import 'src/storage_module.dart';
+import 'src/webhooks_module.dart';
 
 export 'src/auth_module.dart';
 export 'src/cron_module.dart';
-export 'src/webhooks_module.dart';
 export 'src/data_module.dart';
 export 'src/errors.dart';
 export 'src/functions_module.dart';
@@ -29,6 +28,7 @@ export 'src/push_module.dart';
 export 'src/realtime_module.dart';
 export 'src/session_storage.dart';
 export 'src/storage_module.dart';
+export 'src/webhooks_module.dart';
 
 /// Main Corten client exposing `auth`, `db`, `realtime`, `messaging`, `push` and `storage`.
 class CortenClient {
