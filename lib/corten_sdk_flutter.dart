@@ -77,6 +77,7 @@ class CortenClient {
   late final PushModule push;
   late final StorageModule storage;
   late final CronModule cron;
+
   /// Outbound signed webhooks (console).
   late final WebhooksModule webhooks;
   late final FunctionsModule functions;

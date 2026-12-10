@@ -11,16 +11,19 @@ class WebhookEndpoint {
     required this.createdAt,
   });
 
-  factory WebhookEndpoint.fromJson(Map<String, dynamic> json) => WebhookEndpoint(
+  factory WebhookEndpoint.fromJson(Map<String, dynamic> json) =>
+      WebhookEndpoint(
         id: json['id'] as String,
         url: json['url'] as String,
-        events: (json['events'] as List<Object?>).map((e) => e! as String).toList(),
+        events:
+            (json['events'] as List<Object?>).map((e) => e! as String).toList(),
         active: json['active'] as bool,
         createdAt: json['created_at'] as String,
       );
 
   final String id;
   final String url;
+
   /// Event filter: `collection:event`, `collection:*` or `*`.
   final List<String> events;
   final bool active;
@@ -40,7 +43,8 @@ class WebhookDelivery {
     required this.deliveredAt,
   });
 
-  factory WebhookDelivery.fromJson(Map<String, dynamic> json) => WebhookDelivery(
+  factory WebhookDelivery.fromJson(Map<String, dynamic> json) =>
+      WebhookDelivery(
         id: json['id'] as String,
         event: json['event'] as String,
         status: json['status'] as String,
@@ -80,6 +84,7 @@ class CreateWebhookInput {
 
   /// Public https receiver URL (http only for 127.0.0.1/localhost in dev).
   final String url;
+
   /// Event filter: `collection:event`, `collection:*` or `*`.
   final List<String> events;
 
@@ -128,7 +133,8 @@ class WebhooksModule {
 
   /// `POST /console/webhooks?project={id}` — creates an endpoint
   /// (secret returned ONCE).
-  Future<WebhookSecret> create(String projectId, CreateWebhookInput input) async {
+  Future<WebhookSecret> create(
+      String projectId, CreateWebhookInput input) async {
     final data = await _http.requestJson(
       method: 'POST',
       path: '/console/webhooks?project=${Uri.encodeComponent(projectId)}',
@@ -151,7 +157,8 @@ class WebhooksModule {
   }
 
   /// `GET /console/webhooks/{id}/deliveries?project={id}` — last 30 deliveries.
-  Future<List<WebhookDelivery>> deliveries(String projectId, String endpointId) async {
+  Future<List<WebhookDelivery>> deliveries(
+      String projectId, String endpointId) async {
     final data = await _http.requestJson(
       method: 'GET',
       path:
@@ -166,7 +173,8 @@ class WebhooksModule {
 
   /// `POST /console/webhooks/{id}/rotate?project={id}` — rotates the secret
   /// (new one returned ONCE, old invalidated immediately).
-  Future<WebhookSecret> rotateSecret(String projectId, String endpointId) async {
+  Future<WebhookSecret> rotateSecret(
+      String projectId, String endpointId) async {
     final data = await _http.requestJson(
       method: 'POST',
       path:
