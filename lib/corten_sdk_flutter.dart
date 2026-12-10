@@ -10,6 +10,7 @@ import 'src/cron_module.dart';
 import 'src/data_module.dart';
 import 'src/functions_module.dart';
 import 'src/http_transport.dart';
+import 'src/inapp_module.dart';
 import 'src/messaging_module.dart';
 import 'src/push_module.dart';
 import 'src/realtime_module.dart';
@@ -22,6 +23,7 @@ export 'src/cron_module.dart';
 export 'src/data_module.dart';
 export 'src/errors.dart';
 export 'src/functions_module.dart';
+export 'src/inapp_module.dart';
 export 'src/messaging_module.dart';
 export 'src/models.dart';
 export 'src/push_module.dart';
@@ -64,6 +66,7 @@ class CortenClient {
     push = PushModule(http: _http);
     storage = StorageModule(http: _http);
     cron = CronModule(http: _http, consoleToken: () => _consoleJwt);
+    inapp = InAppModule(http: _http, consoleToken: () => _consoleJwt);
     webhooks = WebhooksModule(http: _http, consoleToken: () => _consoleJwt);
     functions = FunctionsModule(http: _http, consoleToken: () => _consoleJwt);
   }
@@ -77,6 +80,9 @@ class CortenClient {
   late final PushModule push;
   late final StorageModule storage;
   late final CronModule cron;
+
+  /// In-app messaging campaigns (console + data plane).
+  late final InAppModule inapp;
 
   /// Outbound signed webhooks (console).
   late final WebhooksModule webhooks;
