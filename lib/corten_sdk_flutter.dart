@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 
 import 'src/auth_module.dart';
 import 'src/cron_module.dart';
+import 'src/webhooks_module.dart';
 import 'src/data_module.dart';
 import 'src/functions_module.dart';
 import 'src/http_transport.dart';
@@ -18,6 +19,7 @@ import 'src/storage_module.dart';
 
 export 'src/auth_module.dart';
 export 'src/cron_module.dart';
+export 'src/webhooks_module.dart';
 export 'src/data_module.dart';
 export 'src/errors.dart';
 export 'src/functions_module.dart';
@@ -62,6 +64,7 @@ class CortenClient {
     push = PushModule(http: _http);
     storage = StorageModule(http: _http);
     cron = CronModule(http: _http, consoleToken: () => _consoleJwt);
+    webhooks = WebhooksModule(http: _http, consoleToken: () => _consoleJwt);
     functions = FunctionsModule(http: _http, consoleToken: () => _consoleJwt);
   }
 
@@ -74,11 +77,13 @@ class CortenClient {
   late final PushModule push;
   late final StorageModule storage;
   late final CronModule cron;
+  /// Outbound signed webhooks (console).
+  late final WebhooksModule webhooks;
   late final FunctionsModule functions;
 
   String? _consoleJwt;
 
-  /// Sets the developer Console JWT (level 1) — required by the `cron` and
+  /// Sets the developer Console JWT (level 1) — required by the `cron`, `webhooks` and
   /// `functions` modules (`/console/*` routes).
   void setConsoleToken(String? token) {
     _consoleJwt = token;
